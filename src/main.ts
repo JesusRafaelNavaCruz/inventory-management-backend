@@ -42,6 +42,13 @@ async function bootstrap() {
 
   app.useGlobalPipes(new ValidationPipe());
 
+  app.enableCors({
+    origin: 'http://localhost:3001', // URL de tu frontend
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    credentials: true, // Si usas cookies o autenticación
+    allowedHeaders: 'Content-Type, Authorization, Accept',
+  });
+
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();

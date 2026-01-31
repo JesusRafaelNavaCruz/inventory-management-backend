@@ -12,11 +12,7 @@ export class ItemResponseDto {
 
   @ApiProperty()
   @Expose()
-  category: string;
-
-  @ApiProperty()
-  @Expose()
-  description: string;
+  category?: string;
 
   @ApiProperty()
   @Expose()
@@ -25,6 +21,10 @@ export class ItemResponseDto {
   @ApiProperty()
   @Expose()
   barcode: string;
+
+  @ApiProperty()
+  @Expose()
+  assignedTo?: string;
 
   @ApiProperty()
   @Expose()
@@ -49,8 +49,4 @@ export class ItemResponseDto {
   @ApiProperty()
   @Expose()
   createdAt: Date;
-
-  @ApiProperty()
-  @Expose()
-  updatedAt: Date;
 }

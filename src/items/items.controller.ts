@@ -7,10 +7,12 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { CreateDto, ItemResponseDto, UpdateDto } from './dto';
+import { CreateItemDto, ItemResponseDto, UpdateDto } from './dto';
 import { ItemsService } from './items.service';
+import { ApiResponseDto } from 'src/common/api-response.dto';
 
 @ApiTags('Items')
 @Controller('items')
@@ -28,8 +30,11 @@ export class ItemsController {
     status: HttpStatus.BAD_REQUEST,
     description: 'Invalid data',
   })
-  async create(@Body() createDto: CreateDto): Promise<ItemResponseDto> {
-    return this.itemService.create(createDto);
+  async create(
+    @Body() createDto: CreateItemDto,
+  ): Promise<ApiResponseDto<ItemResponseDto>> {
+    const item = await this.itemService.create(createDto);
+    return new ApiResponseDto(HttpStatus.OK, 'Item create successfully', item);
   }
 
   @Get()
@@ -39,8 +44,28 @@ export class ItemsController {
     description: 'Items list',
     type: [ItemResponseDto],
   })
-  async findAll(): Promise<ItemResponseDto[]> {
-    return await this.itemService.findAll();
+  async findAll(
+    @Query('limit') limit = 10,
+    @Query('offset') offset = 0,
+  ): Promise<{
+    statusCode: number;
+    message: string;
+    data: ItemResponseDto[];
+    total: number;
+    limit: number;
+    offset: number;
+    nextPage: number | null;
+  }> {
+    const { data, total } = await this.itemService.findAll(limit, offset);
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Item retrieved successfully',
+      data,
+      total,
+      limit,
+      offset,
+      nextPage: offset + limit < total ? offset + limit : null,
+    };
   }
 
   @Get(':id')
@@ -59,8 +84,15 @@ export class ItemsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Invalid data',
   })
-  async findOne(@Param('id') id: string): Promise<ItemResponseDto> {
-    return await this.itemService.findOne(id);
+  async findOne(
+    @Param('id') id: string,
+  ): Promise<ApiResponseDto<ItemResponseDto>> {
+    const item = await this.itemService.findOne(id);
+    return new ApiResponseDto(
+      HttpStatus.OK,
+      'Item retrieved successfully',
+      item,
+    );
   }
 
   @Put(':id')
@@ -82,8 +114,9 @@ export class ItemsController {
   async update(
     @Param('id') id: string,
     @Body() updateDto: UpdateDto,
-  ): Promise<ItemResponseDto> {
-    return await this.itemService.update(id, updateDto);
+  ): Promise<ApiResponseDto<ItemResponseDto>> {
+    const item = await this.itemService.update(id, updateDto);
+    return new ApiResponseDto(HttpStatus.OK, 'Item updated successfully', item);
   }
 
   @Delete(':id')
@@ -101,7 +134,8 @@ export class ItemsController {
     status: HttpStatus.NOT_FOUND,
     description: 'Invalid data',
   })
-  async delete(@Param('id') id: string) {
-    return await this.itemService.remove(id);
+  async delete(@Param('id') id: string): Promise<ApiResponseDto<null>> {
+    await this.itemService.remove(id);
+    return new ApiResponseDto(HttpStatus.OK, 'Item deleted successfully', null);
   }
 }

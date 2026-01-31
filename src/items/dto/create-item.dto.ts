@@ -9,30 +9,24 @@ import {
   Min,
 } from 'class-validator';
 
-export class CreateDto {
-  @ApiProperty({ example: true, description: 'Monitor HP' })
+export class CreateItemDto {
+  @ApiProperty({ example: 'Monitor HP' })
   @IsString()
   @IsNotEmpty()
   name: string;
 
-  @ApiProperty({ enum: ['Herramienta', 'Equipo', 'Insumo', 'Consumible'] })
+  @ApiProperty({
+    enum: ['Herramienta', 'Activo', 'Insumo', 'Consumible', 'Licencia'],
+  })
   @IsString()
   @IsNotEmpty()
-  @IsEnum(['Herramienta', 'Equipo', 'Insumo', 'Consumible'])
+  @IsEnum(['Herramienta', 'Activo', 'Insumo', 'Consumible', 'Licencia'])
   type: string;
 
   @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
   category?: string;
-
-  @ApiProperty({
-    example: true,
-    description: 'Monitor HP de 22 pulgadas color negro con base',
-  })
-  @IsString()
-  @IsNotEmpty()
-  description: string;
 
   @ApiProperty({ required: false })
   @IsString()
@@ -43,6 +37,10 @@ export class CreateDto {
   @IsString()
   @IsOptional()
   barcode: string;
+
+  @ApiProperty({ required: false, description: 'Usuario asignado si aplica' })
+  @IsOptional()
+  assignedTo?: string;
 
   @ApiProperty()
   @IsString()

@@ -1,22 +1,32 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { ApiProperty } from '@nestjs/swagger';
 import mongoose, { Document } from 'mongoose';
 
-@Schema()
+@Schema({ timestamps: true })
 export class Item extends Document {
+  @ApiProperty({
+    example: 'Laptop Dell XPS 13',
+    description: 'Nombre del activo o consumible',
+  })
   @Prop({ required: true })
   name: string;
 
+  @ApiProperty({
+    example: 'Activo',
+    description: 'Tipo (Activo, Herramienta, Consumible, Licencia)',
+  })
   @Prop({
-    enum: ['Herramienta', 'Equipo', 'Insumo', 'Consumible'],
+    enum: ['Herramienta', 'Activo', 'Insumo', 'Consumible', 'Licencia'],
     required: true,
   })
   type: string;
 
-  @Prop()
-  category: string;
-
+  @ApiProperty({
+    example: 'Equipo de cómputo',
+    description: 'Categoría del activo',
+  })
   @Prop({ required: true })
-  description: string;
+  category: string;
 
   @Prop()
   serialNumber: string;
@@ -24,6 +34,17 @@ export class Item extends Document {
   @Prop()
   barcode: string;
 
+  @ApiProperty({
+    example: '60f6c2f9a5b6c8e1c4a5d1b2',
+    description: 'Usuario asignado si aplica',
+  })
+  @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'User' })
+  assignedTo?: string;
+
+  @ApiProperty({
+    example: '60f6c2f9a5b6c8e1c4a5d1b2',
+    description: 'Ubicación actual del activo',
+  })
   @Prop({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Location',
@@ -38,6 +59,7 @@ export class Item extends Document {
   })
   status: string;
 
+  @ApiProperty({ example: 10, description: 'Cantidad disponible en stock' })
   @Prop({ default: 0 })
   stock: number;
 
@@ -49,9 +71,6 @@ export class Item extends Document {
 
   @Prop({ default: Date.now() })
   createdAt: Date;
-
-  @Prop({ default: Date.now() })
-  updatedAt: Date;
 }
 
 export const ItemSchema = SchemaFactory.createForClass(Item);

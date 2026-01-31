@@ -8,6 +8,9 @@ import { UsersModule } from './users/users.module';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGlobalGuard } from './auth/guards/jwt-auth.global.guard';
 import { ItemsModule } from './items/items.module';
+import { LocationsModule } from './locations/locations.module';
+import { LicenseModule } from './license/license.module';
+import { MovementModule } from './movement/movement.module';
 
 @Module({
   imports: [
@@ -25,6 +28,9 @@ import { ItemsModule } from './items/items.module';
     AuthModule,
     UsersModule,
     ItemsModule,
+    LocationsModule,
+    LicenseModule,
+    MovementModule,
   ],
   controllers: [AppController],
   providers: [
